@@ -1,0 +1,34 @@
+name: python
+extensions: [".py"]
+grammar: python
+patterns:
+  imports:
+    - regex: '(?m)^\s*from\s+([\w.]+)\s+import'
+      group: 1
+      kind: static
+    - regex: '(?m)^\s*import\s+([\w.]+)'
+      group: 1
+      kind: static
+  exports:
+    - regex: '(?m)^def\s+(\w+)\s*\('
+      group: 1
+    - regex: '(?m)^class\s+(\w+)'
+      group: 1
+resolve:
+  manifests:
+    - file: pyproject.toml
+      parser: toml
+      extract:
+        package_name: project.name
+  pipeline:
+    - dotted_path: {}
+    - root_relative:
+        roots: [src, lib]
+    - classify_external:
+        pattern: "^[a-z_]+$"
+    - mark_unresolved: {}
+  probe_extensions: [".py", "/__init__.py"]
+tests:
+  patterns:
+    - "**/test_*.py"
+    - "**/*_test.py"

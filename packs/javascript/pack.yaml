@@ -1,0 +1,37 @@
+name: javascript
+extensions: [".js", ".jsx", ".mjs", ".cjs"]
+grammar: javascript
+queries:
+  imports: imports.scm
+patterns:
+  imports:
+    - regex: "import\\s+(?:(?:\\{[^}]*\\}|\\*\\s+as\\s+\\w+|\\w+)\\s+from\\s+)?['\"]([^'\"]+)['\"]"
+      group: 1
+      kind: static
+    - regex: "require\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+      group: 1
+      kind: static
+    - regex: "import\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+      group: 1
+      kind: dynamic_literal
+  exports:
+    - regex: "export\\s+(?:async\\s+)?(?:function|class|const|let|var)\\s+(\\w+)"
+      group: 1
+resolve:
+  manifests:
+    - file: package.json
+      parser: json
+      extract:
+        package_name: name
+  pipeline:
+    - relative:
+        then: [probe_extensions]
+    - classify_external:
+        boundaries: [node_modules]
+    - mark_unresolved: {}
+  probe_extensions: [".js", ".jsx", ".mjs", ".cjs", "/index.js"]
+tests:
+  patterns:
+    - "**/*.test.js"
+    - "**/*.spec.js"
+    - "**/__tests__/**"

@@ -1,0 +1,12 @@
+modules:
+  auth:
+    - src/auth/**
+  billing:
+    - src/billing/**
+  shared:
+    - src/shared/**
+features:
+  authentication:
+    - src/auth/**
+  payments:
+    - src/billing/**

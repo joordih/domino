@@ -1,0 +1,24 @@
+name: java
+extensions: [".java"]
+grammar: java
+patterns:
+  imports:
+    - regex: '(?m)^\s*import\s+(?:static\s+)?([\w.]+)\s*;'
+      group: 1
+      kind: static
+  exports:
+    - regex: '(?m)^\s*(?:public\s+)?(?:class|interface|enum)\s+(\w+)'
+      group: 1
+resolve:
+  pipeline:
+    - dotted_path: {}
+    - root_relative:
+        roots: [src/main/java, src]
+    - classify_external:
+        pattern: "^[a-z]+\\."
+    - mark_unresolved: {}
+  probe_extensions: [".java"]
+tests:
+  patterns:
+    - "**/*Test.java"
+    - "**/*Tests.java"

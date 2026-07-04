@@ -1,0 +1,9 @@
+mappings:
+  - test-id: src/__tests__/auth.test.ts
+    files:
+      - src/auth/login.ts
+      - src/auth/session.ts
+  - test-id: src/__tests__/billing.test.ts
+    files:
+      - src/billing/payment.ts
+      - src/billing/invoice.ts

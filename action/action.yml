@@ -1,0 +1,72 @@
+name: Domino PR Impact
+description: Comment blast radius on pull requests
+branding:
+  icon: git-merge
+  color: blue
+
+inputs:
+  root:
+    description: Repository root
+    required: false
+    default: '.'
+  config:
+    description: Path to domino.yaml
+    required: false
+    default: domino.yaml
+  min-score:
+    description: Minimum impact score
+    required: false
+    default: '0'
+  github-token:
+    description: GitHub token for PR comments
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build domino
+      shell: bash
+      run: |
+        if [ ! -f domino ]; then
+          go build -o domino ./cmd/domino 2>/dev/null || go build -o domino ../cmd/domino 2>/dev/null || true
+        fi
+    - name: Run impact analysis
+      id: impact
+      shell: bash
+      env:
+        ROOT: ${{ inputs.root }}
+      run: |
+        DOMINO=domino
+        if [ ! -x "$DOMINO" ]; then DOMINO=$(which domino 2>/dev/null || echo domino); fi
+        $DOMINO index --root "$ROOT" 2>/dev/null || true
+        $DOMINO impact --root "$ROOT" --format json --since origin/main > impact.json 2>/dev/null || \
+        $DOMINO impact --root "$ROOT" --format json > impact.json 2>/dev/null || echo '{"items":[],"origins":[]}' > impact.json
+        echo "report<<EOF" >> $GITHUB_OUTPUT
+        $DOMINO tests --root "$ROOT" --format json 2>/dev/null >> $GITHUB_OUTPUT || echo '{"static":[],"command":"echo no tests"}' >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+    - name: Comment on PR
+      uses: actions/github-script@v7
+      if: github.event_name == 'pull_request'
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const fs = require('fs');
+          let body = '## Domino Impact Report\n\n';
+          try {
+            const impact = JSON.parse(fs.readFileSync('impact.json', 'utf8'));
+            body += '### Changed files\n';
+            for (const o of (impact.origins || [])) body += `- \`${o}\`\n`;
+            body += '\n### Impacted files\n';
+            for (const item of (impact.items || [])) {
+              body += `- \`${item.path}\` (depth ${item.depth}, score ${item.score})\n`;
+            }
+            if ((impact.items || []).length === 0) body += '_No downstream impact._\n';
+          } catch (e) {
+            body += '_Impact analysis unavailable._\n';
+          }
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body
+          });

@@ -1,0 +1,35 @@
+name: go
+extensions: [".go"]
+parser: go_stdlib
+grammar: go
+queries:
+  imports: imports.scm
+resolve:
+  manifests:
+    - file: go.mod
+      parser: gomod
+      extract:
+        module_path: module
+        replaces: replace
+    - file: go.work
+      parser: gowork
+      extract:
+        workspace_modules: use
+  pipeline:
+    - alias_map:
+        source: gomod.replaces
+    - manifest_prefix:
+        source: gomod.module_path
+    - root_relative:
+        roots: [gowork.workspace_modules]
+    - root_relative:
+        roots: [vendor]
+        classify: external_vendored
+    - relative: {}
+    - classify_external:
+        pattern: "^[a-z0-9.-]+\\.[a-z]{2,}/"
+    - mark_unresolved: {}
+  probe_extensions: [".go"]
+tests:
+  patterns:
+    - "**/*_test.go"

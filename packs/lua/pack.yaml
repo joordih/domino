@@ -1,0 +1,26 @@
+name: lua
+extensions: [".lua"]
+grammar: lua
+patterns:
+  imports:
+    - regex: '(?m)(?:require\s*\(\s*[''"]([^''"]+)[''"]|require\s+[''"]([^''"]+)[''"])'
+      group: 1
+      kind: static
+    - regex: '(?m)dofile\s*\(\s*[''"]([^''"]+)[''"]\s*\)'
+      group: 1
+      kind: static
+  exports:
+    - regex: '(?m)^(?:local\s+)?function\s+(\w+)'
+      group: 1
+    - regex: '(?m)^(\w+)\s*=\s*function'
+      group: 1
+resolve:
+  pipeline:
+    - relative: {}
+    - classify_external: {}
+    - mark_unresolved: {}
+  probe_extensions: [".lua", "/init.lua"]
+tests:
+  patterns:
+    - "**/*_spec.lua"
+    - "**/*_test.lua"

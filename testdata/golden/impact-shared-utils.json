@@ -1,0 +1,52 @@
+{
+  "origins": [
+    "src/shared/utils.ts"
+  ],
+  "items": [
+    {
+      "path": "src/app.ts",
+      "depth": 1,
+      "score": 0.7
+    },
+    {
+      "path": "src/auth/login.ts",
+      "depth": 1,
+      "score": 0.7
+    },
+    {
+      "path": "src/billing/invoice.ts",
+      "depth": 1,
+      "score": 0.7
+    },
+    {
+      "path": "src/index.ts",
+      "depth": 1,
+      "score": 0.7
+    },
+    {
+      "path": "src/__tests__/auth.test.ts",
+      "depth": 2,
+      "score": 0.49
+    },
+    {
+      "path": "src/__tests__/billing.test.ts",
+      "depth": 2,
+      "score": 0.49
+    },
+    {
+      "path": "src/auth/index.ts",
+      "depth": 2,
+      "score": 0.49
+    },
+    {
+      "path": "src/billing/index.ts",
+      "depth": 2,
+      "score": 0.49
+    },
+    {
+      "path": "src/billing/payment.ts",
+      "depth": 2,
+      "score": 0.49
+    }
+  ]
+}

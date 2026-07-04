@@ -1,0 +1,4 @@
+.domino/
+/domino
+*.exe
+/build/

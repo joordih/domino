@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Epicenter Language Pack",
+  "type": "object",
+  "required": ["name", "extensions"],
+  "properties": {
+    "name": { "type": "string" },
+    "extensions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "grammar": { "type": "string" },
+    "parser": { "type": "string", "enum": ["go_stdlib"] },
+    "queries": {
+      "type": "object",
+      "properties": {
+        "imports": { "type": "string" },
+        "symbols": { "type": "string" }
+      }
+    },
+    "patterns": {
+      "type": "object",
+      "properties": {
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["regex", "group", "kind"],
+            "properties": {
+              "regex": { "type": "string" },
+              "group": { "type": "integer" },
+              "kind": {
+                "type": "string",
+                "enum": ["static", "dynamic_literal", "dynamic_computed", "fallback"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "resolve": {
+      "type": "object",
+      "properties": {
+        "manifests": { "type": "array" },
+        "pipeline": { "type": "array" },
+        "probe_extensions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+runtime_hints: []
+
+coverage:
+  mapping: .epicenter/coverage.yaml
+
+report:
+  provider: auto
+  output: domino-impact.md

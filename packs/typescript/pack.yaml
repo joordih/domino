@@ -1,0 +1,52 @@
+name: typescript
+extensions: [".ts", ".tsx"]
+grammar: typescript
+queries:
+  imports: imports.scm
+  symbols: symbols.scm
+patterns:
+  imports:
+    - regex: "import\\s+(?:type\\s+)?(?:(?:\\{[^}]*\\}|\\*\\s+as\\s+\\w+|\\w+)\\s+from\\s+)?['\"]([^'\"]+)['\"]"
+      group: 1
+      kind: static
+    - regex: "export\\s+(?:type\\s+)?(?:\\{[^}]*\\}\\s+from\\s+|(?:\\*|\\{[^}]*\\})\\s+from\\s+)['\"]([^'\"]+)['\"]"
+      group: 1
+      kind: static
+    - regex: "require\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+      group: 1
+      kind: static
+    - regex: "import\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+      group: 1
+      kind: dynamic_literal
+  exports:
+    - regex: "export\\s+(?:async\\s+)?(?:function|class|const|let|var|enum|interface|type)\\s+(\\w+)"
+      group: 1
+    - regex: "export\\s*\\{([^}]+)\\}"
+      group: 1
+resolve:
+  manifests:
+    - file: tsconfig.json
+      parser: json
+      extract:
+        aliases: compilerOptions.paths
+        roots: compilerOptions.baseUrl
+    - file: package.json
+      parser: json
+      extract:
+        package_name: name
+  pipeline:
+    - relative:
+        then: [probe_extensions]
+    - alias_map:
+        source: tsconfig.aliases
+    - root_relative:
+        roots: [tsconfig.roots]
+    - classify_external:
+        boundaries: [node_modules]
+    - mark_unresolved: {}
+  probe_extensions: [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx", "/index.js"]
+tests:
+  patterns:
+    - "**/*.test.ts"
+    - "**/*.spec.ts"
+    - "**/__tests__/**"
